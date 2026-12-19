@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitemap Explorer</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #182338; background: #f2f5fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1080px; margin: 0 auto; padding: 36px 20px 60px; }
+h1 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
+h2 { font-size: 1.2rem; margin-top: 0; }
+p { line-height: 1.55; }
+.eyebrow { color: #5446c7; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .75rem; }
+.intro { color: #526078; max-width: 680px; }
+.panel { background: white; border: 1px solid #dce3ef; border-radius: 16px; padding: 24px; margin-top: 22px; box-shadow: 0 8px 30px #263b6410; }
+label { display: block; font-weight: 650; margin: 16px 0 8px; }
+input, textarea, button { font: inherit; }
+input[type=file] { max-width: 100%; }
+textarea { width: 100%; min-height: 170px; border: 1px solid #b8c5d8; border-radius: 10px; padding: 12px; resize: vertical; font-family: ui-monospace, monospace; }
+button { border: 0; border-radius: 9px; background: #5144bb; color: white; padding: 11px 18px; font-weight: 700; cursor: pointer; }
+button:hover { background: #3f329c; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #a39af9; outline-offset: 2px; }
+.hint { color: #526078; font-size: .9rem; }
+#message { min-height: 1.5em; font-weight: 600; }
+.error { color: #a52035; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+.stat { background: #f2f4fc; border-radius: 10px; padding: 14px; }
+.stat strong { display: block; font-size: 1.6rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
+th, td { border-bottom: 1px solid #e2e8f1; padding: 12px 8px; vertical-align: top; overflow-wrap: anywhere; }
+th { color: #526078; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<span class="eyebrow">A local XML tool</span>
+<h1>Sitemap Explorer</h1>
+<p class="intro">Inspect a sitemap without uploading it. Find duplicate or invalid locations and review last-modified dates.</p>
+<section class="panel" aria-labelledby="input-title">
+<h2 id="input-title">Choose an XML sitemap</h2>
+<p class="hint">Select a file or paste XML below. The file stays in your browser. Sitemap indexes are listed, not followed.</p>
+<label for="file">XML file</label>
+<input id="file" type="file" accept=".xml,text/xml,application/xml">
+<label for="xml">Or paste XML</label>
+<textarea id="xml" spellcheck="false" placeholder="&lt;urlset xmlns=&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;&gt;..."></textarea>
+<p><button id="inspect" type="button">Inspect sitemap</button></p>
+<p id="message" role="status" aria-live="polite"></p>
+</section>
+<section id="results" class="panel" hidden aria-labelledby="results-title">
+    <h2 id="results-title">Results</h2>
+    <p id="kind" class="hint"></p>
+    <div class="stats">
+        <div class="stat"><strong id="total">0</strong>Entries</div>
+        <div class="stat"><strong id="duplicates">0</strong>Duplicate entries</div>
+        <div class="stat"><strong id="invalid">0</strong>Invalid locations</div>
+        <div class="stat"><strong id="dated">0</strong>With lastmod</div>
+    </div>
+    <label for="filter">Filter locations</label>
+    <input id="filter" type="search" placeholder="Search URLs">
+    <p id="shown" class="hint"></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Location</th><th scope="col">Last modified</th><th scope="col">Notes</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <p class="hint">This is a basic XML review, not a full sitemap validator or SEO audit. It does not check whether URLs are reachable.</p>
+</main>
+<script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    let entries = [];
+    const childText = (node, name) => { const child = Array.from(node.children).find(item => item.localName === name); return child ? child.textContent.trim() : ""; };
+    function validLocation(value) { try { const url = new URL(value); return url.protocol === "http:" || url.protocol === "https:"; } catch { return false; } }
+    function showError(message) { $("results").hidden = true; $("message").className = "error"; $("message").textContent = message; }
+    function render() { const query = $("filter").value.trim().toLowerCase(); const visible = entries.filter(item => item.loc.toLowerCase().includes(query)); const fragment = document.createDocumentFragment(); for (const item of visible) { const row = document.createElement("tr"); for (const value of [item.loc || "(missing)", item.lastmod || "—", item.notes.join(", ") || "—"]) { const cell = document.createElement("td"); cell.textContent = value; row.appendChild(cell); } fragment.appendChild(row); } $("rows").replaceChildren(fragment); $("shown").textContent = `Showing ${visible.length} of ${entries.length} entries.`; }
+    function makeEntries(nodes) { const seen = new Set(); let duplicateCount = 0, invalidCount = 0, datedCount = 0; entries = nodes.map(node => { const loc = childText(node, "loc"), lastmod = childText(node, "lastmod"), notes = []; if (!validLocation(loc)) { notes.push("Invalid location"); invalidCount++; } if (loc && seen.has(loc)) { notes.push("Duplicate"); duplicateCount++; } if (loc) seen.add(loc); if (lastmod) { datedCount++; if (Number.isNaN(Date.parse(lastmod))) notes.push("Unrecognized date"); } return {loc, lastmod, notes}; }); $("total").textContent = entries.length; $("duplicates").textContent = duplicateCount; $("invalid").textContent = invalidCount; $("dated").textContent = datedCount; }
+    function inspectSitemap(xml) { if (!xml.trim()) return showError("Choose a file or paste XML first."); if (xml.length > 5000000) return showError("This tool accepts up to 5 million characters at a time."); const doc = new DOMParser().parseFromString(xml, "application/xml"); if (doc.querySelector("parsererror")) return showError("Could not parse XML. Check that the document is well-formed."); const root = doc.documentElement; if (!root || !["urlset", "sitemapindex"].includes(root.localName)) return showError("Expected a urlset or sitemapindex root element."); const type = root.localName === "urlset" ? "url" : "sitemap"; const nodes = Array.from(root.children).filter(node => node.localName === type); if (nodes.length > 5000) return showError("This tool displays up to 5,000 entries per file."); makeEntries(nodes); $("kind").textContent = type === "url" ? "URL sitemap" : "Sitemap index - nested sitemaps are not fetched."; $("filter").value = ""; $("message").className = ""; $("message").textContent = "Inspection complete."; $("results").hidden = false; render(); }
+    $("inspect").addEventListener("click", async () => { const file = $("file").files[0]; try { if (file && file.size > 5000000) return showError("File is larger than 5 MB."); inspectSitemap(file ? await file.text() : $("xml").value); } catch { showError("Could not read the file."); } });
+    $("filter").addEventListener("input", render);
+    $("xml").addEventListener("input", () => { $("file").value = ""; });
+    $("file").addEventListener("change", () => { if ($("file").files.length) $("xml").value = ""; });
+    </script>
+    </body>
+    </html>
