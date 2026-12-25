@@ -1,0 +1,62 @@
+name: Sitemap SEO Audit
+description: Audit an XML or gzip sitemap offline in CI and optionally fail on removed URLs compared to a baseline.
+author: Shubham Malale
+branding:
+  icon: search
+  color: purple
+inputs:
+  source:
+    description: Workspace-relative sitemap XML or .xml.gz path
+    required: true
+  baseline:
+    description: Optional workspace-relative baseline sitemap XML or .xml.gz path
+    default: ''
+  max-removed:
+    description: Optional maximum allowed removed URL count (requires baseline)
+    default: ''
+  strict:
+    description: Fail on any warning or namespace issue (true/false)
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Audit sitemap XML
+      shell: bash
+      env:
+        SEA_SOURCE: ${{ inputs.source }}
+        SEA_BASELINE: ${{ inputs.baseline }}
+        SEA_MAX_REMOVED: ${{ inputs.max-removed }}
+        SEA_STRICT: ${{ inputs.strict }}
+      run: |
+        PY=$(command -v python || command -v python3)
+        if [ -z "$PY" ]; then
+          echo "Python 3.10+ is required." >&2
+          exit 2
+        fi
+        exec "$PY" -I - "$GITHUB_ACTION_PATH/seo_audit.py" <<'PY'
+        import os, subprocess, sys
+        from pathlib import Path
+        script = Path(sys.argv[1]).resolve(strict=True)
+        root = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
+        def checked(raw):
+            p = Path(raw)
+            if p.anchor or not raw.isprintable():
+                raise ValueError("Path must be relative to GITHUB_WORKSPACE")
+            r = (root / p).resolve(strict=True)
+            if not r.is_relative_to(root) or not r.is_file():
+                raise ValueError("Path must be a regular file inside GITHUB_WORKSPACE")
+            return str(r)
+        strict = os.environ.get("SEA_STRICT", "false").lower()
+        if strict not in ("true", "false"):
+            sys.exit("strict must be true or false")
+        cmd = [sys.executable, "-I", str(script), checked(os.environ["SEA_SOURCE"])]
+        base = os.environ.get("SEA_BASELINE", "").strip()
+        if base:
+            cmd.extend(["--baseline", checked(base)])
+        max_rem = os.environ.get("SEA_MAX_REMOVED", "").strip()
+        if max_rem:
+            cmd.extend(["--max-removed", max_rem])
+        if strict == "true":
+            cmd.append("--strict")
+        raise SystemExit(subprocess.call(cmd))
+        PY

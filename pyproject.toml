@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sitemap-seo-audit"
+version = "0.1.1"
+description = "Offline XML/gzip sitemap auditor, baseline diff checker, and GitHub Action."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["sitemap", "seo", "xml", "diff", "cli", "github-action"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+seo-audit = "seo_audit:main"
+
+[tool.setuptools]
+py-modules = ["seo_audit"]
+
+[project.urls]
+Homepage = "https://shubham-malale.github.io/sitemap-explorer/"
+Issues = "https://github.com/Shubham-malale/sitemap-explorer/issues"
+Source = "https://github.com/Shubham-malale/sitemap-explorer"
