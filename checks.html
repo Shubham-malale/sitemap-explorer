@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sitemap tool checks</title><style>body{font:16px/1.6 system-ui;margin:3% auto;padding:0 4%;max-width:800px;color:#102f34}iframe{position:absolute;left:-500px;width:360px;border:0;height:740px}output{font-weight:bold}</style><a href="index.html">← Sitemap Explorer</a><h1>Browser checks</h1><p>These checks use generated example URLs in a 360 px frame. No personal files are read.</p><output>Running…</output><ol></ol><iframe title="Test surface" aria-hidden="true" tabindex="-1"></iframe><script>(async function verifySitemap(){
+ const frame=document.querySelector('iframe'),summary=document.querySelector('output'),list=document.querySelector('ol');let total=0,failed=0;
+ const check=(label,ok)=>{const li=document.createElement('li');li.textContent=(ok?'PASS · ':'FAIL · ')+label;li.style.color=ok?'#085e52':'#ae2e11';list.append(li);total++;if(!ok)failed++};
+ const load=src=>new Promise(resolve=>{frame.onload=resolve;frame.src=src});
+ const el=s=>frame.contentDocument.querySelector(s),click=s=>el(s).click(),text=s=>el(s).textContent;
+ const xml=paths=>'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(path=>'<url><loc>https://example.org/'+path+'</loc></url>').join('')+'</urlset>';
+ const run=value=>{el('textarea').value=value;click('#run')};
+ try{
+ await load('index.html');click('#demo');check('Four sample entries',el('tbody').rows.length===4);
+ el('select').value='Duplicate';el('select').dispatchEvent(new Event('change'));check('Two duplicate rows and matching CSV count',el('tbody').rows.length===2&&text('#csv').includes('(2)'));
+ run('<urlset>');check('Malformed input clears stale results',el('section').hidden&&text('#msg').includes('Malformed'));
+ run('<!DOCTYPE urlset>'+xml(['a']));check('DTD rejected',text('#msg').includes('DOCTYPE'));
+ run(xml(['&lt;&gt;','bad%zz','a b']));check('Illegal URL characters',el('tbody').rows.length===3&&[...el('tbody').rows].every(r=>r.textContent.includes('Invalid URL')));
+ run(xml(['a','b']).replace('example.org/b','other.example/b'));check('Mixed host identified on its row',el('tbody').rows[1].textContent.includes('Different host'));
+ run(xml(['a']).replace('</url>','<lastmod>2025-02-30</lastmod><priority>2</priority></url>'));check('Invalid calendar date and priority',text('tbody').includes('Invalid lastmod')&&text('tbody').includes('Invalid priority'));
+ run('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.org/blog.xml</loc></sitemap></sitemapindex>');check('Sitemap index',text('tbody').includes('OK'));
+ run(xml(Array.from({length:51},(_,i)=>i)));click('#next');check('Pagination',el('tbody').rows.length===1&&text('tbody').includes('/50'));
+ check('Mobile width audit',frame.contentDocument.documentElement.scrollWidth<=frame.clientWidth);
+ if(window.CompressionStream&&window.DecompressionStream){
+ const bytes=await new Response(new Blob([xml(['compressed'])]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+ const dt=new DataTransfer();dt.items.add(new File([bytes],'test.xml.gz'));el('input[type=file]').files=dt.files;el('input[type=file]').dispatchEvent(new Event('change'));
+ for(let j=0;j<150&&el('#run').disabled;j++)await new Promise(resolve=>setTimeout(resolve,20));click('#run');check('Gzip file read',text('tbody').includes('/compressed'));
+ }
+ await load('diff.html');click('#demo');check('Four comparison groups',['Added','Removed','Modified','Unchanged'].every(x=>text('tbody').includes(x)));
+ check('Mobile width comparison',frame.contentDocument.documentElement.scrollWidth<=frame.clientWidth);
+ el('textarea').value=xml(['a','a']);el('#xml1').value=xml(['a']);click('#run');check('Duplicate snapshot handling',el('tbody').rows.length===1&&text('#msg').includes('Repeated'));
+ click('#clear');check('Clear both inputs',!el('#xml0').value&&!el('#xml1').value&&el('section').hidden);
+ }catch(e){check('Unexpected error: '+e.message,false)}summary.textContent=(total-failed)+' of '+total+' passed';document.title=summary.textContent;
+})();</script></html>
