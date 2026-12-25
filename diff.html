@@ -1,42 +1,114 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sitemap Diff | Compare two XML sitemaps</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:0 5% 40px;background:#f3f6f5;color:#123532;font:16px/1.55 system-ui}nav,footer,.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}nav,footer{padding:22px 0;justify-content:space-between;font-size:14px}nav{border-bottom:1px solid #cedbd7}a{color:#086b5b;font-weight:650}strong{font-size:19px}i{background:#cbfa94;padding:4px 9px;border-radius:9px;margin-right:7px;font-style:normal}h1{font-size:clamp(32px,5vw,55px);line-height:1.05;letter-spacing:-.05em;margin:14px 0}small{display:block;color:#307162;letter-spacing:2px;font-weight:750;margin-top:32px}p{color:#486661;margin:12px 0 22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}label,.panel{display:block;background:white;border:1px solid #d3dfdc;border-radius:16px;padding:18px;font-weight:650}textarea{width:100%;resize:vertical;background:#f4f8f7;border:1px solid #cbdad5;border-radius:9px;padding:13px;font:14px/1.5 monospace;color:#163d36}input,select,button{max-width:100%;font:inherit;color:inherit;border:1px solid #b5ccc5;border-radius:9px;background:white;padding:9px 13px}input[type=file]{display:block;font-size:14px;margin:10px 0;border:none;padding:0}button,::file-selector-button{cursor:pointer;font-weight:650}button:hover{background:#d6f4dc}#run{background:#075848;color:white}.bar{margin:16px 0;gap:9px}#msg{font-weight:650;white-space:pre-wrap}.scroll{overflow:auto;max-height:480px}table{width:100%;border-collapse:collapse;font-size:14px;font-weight:400;text-align:left}td,th{padding:10px;border-bottom:1px solid #dde8e5;overflow-wrap:anywhere;min-width:100px}th{position:sticky;top:0;background:#e5f0ea}td:first-child{min-width:220px}td:last-child{font-weight:650;color:#7e4912}[hidden]{display:none}footer{border-top:1px solid #cedbd7;margin-top:24px}</style>
-<nav><strong><i>↳</i>Sitemap Diff</strong><a href="./">Audit one sitemap →</a></nav><main><small>LOCAL XML TOOLS &nbsp; / &nbsp; 02</small><h1>What changed since the last crawl?</h1><p>Compare exact URLs and lastmod values across two snapshots. Files stay in this browser. Up to 5 MB per XML file.</p>
-<div class="grid"><label>Before<input type="file" accept=".xml" aria-label="Before file"><textarea rows="6" aria-label="Before XML input" placeholder="Paste XML here or choose a file above" spellcheck="false"></textarea></label><label>After<input type="file" accept=".xml" aria-label="After file"><textarea rows="6" aria-label="After XML input" placeholder="Paste XML here or choose a file above" spellcheck="false"></textarea></label></div>
-<div class="bar"><button id="run">Compare snapshots →</button><button id="demo">Try example</button><button id="clear">Clear</button></div><div role="status" id="msg"></div>
-<section class="panel" hidden><div class="bar"><select aria-label="Filter rows"></select><input type="search" placeholder="Search URLs" aria-label="Search URLs"><button id="csv">Export CSV</button></div><div class="scroll"><table><thead></thead><tbody></tbody></table></div><div class="bar"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section>
-<p>Duplicate URLs are counted once using the first entry. A missing URL means it is absent from the second file, which does not imply deletion. No crawling, indexing checks or external requests for submitted URLs.</p></main><footer>Open source · MIT<a href="https://github.com/Shubham-malale/sitemap-explorer">Source &amp; documentation ↗</a></footer>
-<script>const compare=true;
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitemap Diff – Compare XML sitemaps</title>
+<meta name="description" content="Compare XML snapshots for added, removed and modified pages. Filter results and export CSV locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://shubham-malale.github.io/sitemap-explorer/diff.html"><style>
+:root{--ink:#102f34;--teal:#09675c;--edge:#d5e1df;--muted:#4b6668}*{box-sizing:border-box}body{margin:0;background:#f5f8f7;color:var(--ink);font:16px/1.5 system-ui,sans-serif}nav,main,footer{width:min(1100px,92%);margin:auto}nav,footer,.bar,.brand,.tabs,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav,footer,.top{justify-content:space-between}nav{padding:18px 0;border-bottom:1px solid var(--edge)}.brand{font-size:20px;letter-spacing:-.7px}.brand svg{background:var(--ink);padding:7px;border-radius:10px}.tabs{gap:3px;padding:4px;background:#e5efed;border-radius:12px}a{color:var(--teal);font-weight:650;text-underline-offset:3px}.tabs a{text-decoration:none;padding:7px 16px;font-size:14px;border-radius:9px}.tabs a[aria-current]{background:white;color:var(--ink);box-shadow:0 1px 4px #153b3d17}.intro{margin:38px 0 24px}h1{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.045em;margin:11px 0}p{margin:8px 0;color:var(--muted);max-width:76ch}.tag{font-size:12px;font-weight:bold;letter-spacing:1.5px;color:#126c5d}.grid,#stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.sheet,.panel{background:white;border:1px solid var(--edge);border-radius:19px;padding:clamp(14px,2.5vw,26px);box-shadow:0 5px 20px #203e4206}.box{min-width:0}.box.drag{outline:3px dashed var(--teal)}.top{margin-bottom:10px}.top label{font-weight:700}.file{font-size:14px;color:var(--teal);cursor:pointer}.file:hover{text-decoration:underline}.hint,footer,details,#page{font-size:14px;color:var(--muted)}.hint{overflow-wrap:anywhere;margin:6px 0}.hiddenfile{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.hiddenfile:focus-visible+label,:focus-visible{outline:3px solid #2d8bcd;outline-offset:3px}textarea{width:100%;display:block;min-height:144px;resize:vertical;border:1px dashed #94b4b1;background:#f7faf9;padding:16px;font:14px/1.6 ui-monospace,monospace;border-radius:12px;color:var(--ink)}button,select,input{font:inherit;font-size:15px;max-width:100%;min-height:43px;background:white;color:var(--ink);border:1px solid #becfcd;border-radius:10px;padding:9px 15px}button{cursor:pointer;font-weight:650}button:hover{background:#ecf7ee}button:disabled{opacity:.48;cursor:default}#run,#csv{color:white;background:var(--teal);border-color:var(--teal)}#run:hover,#csv:hover{background:#104e49}#clear{border-color:transparent;color:var(--muted)}.bar{margin-top:14px}.privacy{margin-left:auto;color:var(--teal);font-size:13px;font-weight:600}#msg{white-space:pre-wrap;color:#924420;font-weight:600;margin:16px 0}#stats{grid-template-columns:repeat(4,1fr);margin-bottom:16px}#stats div{border:1px solid var(--edge);border-radius:14px;background:white;padding:15px;color:var(--muted);font-size:14px}#stats strong{display:block;font-size:29px;letter-spacing:-1px;color:var(--ink)}#stats div:nth-child(2){background:#e2f6e9}#stats div:nth-child(3){background:#fff1da}.panel .bar:first-child{margin:0 0 16px}input[type=search]{flex:1;min-width:130px}.scroll{overflow:auto;max-height:500px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{padding:12px 10px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere;min-width:108px}td:first-child{min-width:190px}th{position:sticky;top:0;background:#eaf1ef}td:last-child{font-weight:650;color:#84430e}td.good{color:#09675c}tr:hover{background:#f4faf7}details{margin:18px 0}summary{cursor:pointer;font-weight:650}footer{margin:24px auto;padding:18px 0;border-top:1px solid var(--edge)}[hidden]{display:none!important}@media(max-width:680px){#stats{grid-template-columns:1fr 1fr;gap:8px}.intro{margin:22px 0 16px}.privacy{margin:4px 0;width:100%}.tabs a{padding:7px 10px}.bar{gap:6px}button,select,input{padding:8px;font-size:14px}.panel .bar:first-child>*{width:100%;flex:auto}.scroll{max-height:none}thead{display:none}table,tbody,tr,td{display:block}tr{border-top:1px solid var(--edge);padding:9px 0}td{min-width:0!important;padding:3px 0;border:0}td:before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:500;margin-right:10px}#page{font-size:12px}textarea{font-size:16px}.brand{font-size:18px}}</style></head><body>
+<nav><strong class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#bdfabf" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>Sitemap Explorer</strong><div class="tabs"><a href="index.html" >Audit</a><a href="diff.html" aria-current="page">Compare</a></div></nav>
+<main><div class="intro"><span class="tag">SITEMAP DIFF</span><h1>See what changed between sitemaps.</h1><p>Find added and missing URLs, compare lastmod values and export the changes.</p></div>
+<div class="sheet"><div class="grid"><div class="box"><div class="top"><label for="xml0">Before</label><input class="hiddenfile" id="file0" type="file" accept=".xml,.gz,application/xml,text/xml,application/gzip"><label class="file" for="file0">↑ Choose file</label></div><textarea id="xml0" rows="5" placeholder="Paste XML or drop a .xml or .xml.gz file here" spellcheck="false" autocomplete="off"></textarea><div class="hint">5 MB max · 50,000 entries</div></div><div class="box"><div class="top"><label for="xml1">After</label><input class="hiddenfile" id="file1" type="file" accept=".xml,.gz,application/xml,text/xml,application/gzip"><label class="file" for="file1">↑ Choose file</label></div><textarea id="xml1" rows="5" placeholder="Paste XML or drop a .xml or .xml.gz file here" spellcheck="false" autocomplete="off"></textarea><div class="hint">5 MB max · 50,000 entries</div></div></div>
+<div class="bar"><button id="run">Compare snapshots →</button><button id="demo">Try example</button><button id="clear">Clear</button><span class="privacy">✓ Processed on this device</span></div></div>
+<div role="status" id="msg"></div><section hidden><div id="stats" aria-live="polite"></div><div class="panel"><div class="bar"><select aria-label="Filter rows"></select><input type="search" placeholder="Search URLs" aria-label="Search URLs"><button id="csv">Export CSV</button></div><div class="scroll"><table><thead></thead><tbody></tbody></table></div><div class="bar"><button id="prev">Previous</button><span id="page" aria-live="polite"></span><button id="next">Next</button></div></div></section>
+<details><summary>How to read the results</summary><p>URLs must match exactly. Modified means the lastmod text changed, including a missing date. Missing URLs may have moved to another file. Repeated locations use the first date.</p><p>Use UTF-8 XML. The 5 MB limit applies before and after gzip extraction. CSV includes all filtered rows across pages. No URLs are fetched, so these checks cannot verify indexing, redirects or page status.</p></details></main>
+<footer><span>Local XML tools · MIT</span><a href="https://github.com/Shubham-malale/sitemap-explorer">Source &amp; guide ↗</a><a href="https://github.com/Shubham-malale/sitemap-explorer/issues">Report an issue ↗</a></footer>
+<script>
 (function sitemapTools(compare){
 const $=s=>document.querySelector(s),areas=[...document.querySelectorAll('textarea')],files=[...document.querySelectorAll('[type=file]')],msg=$('#msg'),panel=$('section'),filter=$('select'),search=$('[type=search]'),ns='http://www.sitemaps.org/schemas/sitemap/0.9';
 let rows=[],visible=[],page=0,headers=compare?['URL','Before lastmod','After lastmod','Change']:['URL','Last modified','Findings'];
 function fail(s){throw Error(s)}
 function parse(xml){
- if(!xml.trim())fail('Choose a file or paste XML.');if(new Blob([xml]).size>5000000)fail('File exceeds 5 MB.');if(/<!DOCTYPE|<!ENTITY/i.test(xml))fail('Remove DOCTYPE and entity declarations.');
- const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement,type=root.localName;
+ if(!xml.trim())fail('Choose a file or paste XML first.');
+ if(new Blob([xml]).size>5000000)fail('The XML exceeds 5 MB.');
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))fail('Remove DOCTYPE or entity declarations.');
+ const doc=new DOMParser().parseFromString(xml,'application/xml');
  if(doc.querySelector('parsererror'))fail('Malformed XML. Check closing tags and escape & as &amp;.');
+ const root=doc.documentElement,type=root.localName;
  if(!['urlset','sitemapindex'].includes(type))fail('Expected a urlset or sitemapindex root.');
- const tag=type==='urlset'?'url':'sitemap',items=Array.from(root.children);if(!items.length||items.length>50000)fail('Expected 1–50,000 entries.');
- const warnings=[],counts=new Map(),hosts=new Set(),unique=new Map();if(root.namespaceURI!==ns)warnings.push('Missing or incorrect sitemap namespace.');
+ const tag=type==='urlset'?'url':'sitemap',items=Array.from(root.children);
+ if(!items.length||items.length>50000)fail('Expected 1–50,000 entries.');
+ const warnings=[],counts=new Map(),unique=new Map();let firstHost='',duplicates=0;
+ if(root.namespaceURI!==ns)warnings.push('Check the namespace. Expected '+ns);
  const entries=items.map((item,i)=>{
- if(item.localName!==tag||item.namespaceURI!==root.namespaceURI)fail('Entry '+(i+1)+' must be a '+tag+' element in the sitemap namespace.');
- const fields=n=>Array.from(item.children).filter(x=>x.localName===n&&x.namespaceURI===root.namespaceURI),read=n=>fields(n)[0]?.textContent.trim()||'',loc=read('loc'),date=read('lastmod'),issues=[];
- if(!loc)issues.push('Missing loc');else{
- counts.set(loc,(counts.get(loc)||0)+1);if(fields('loc').length!==1||fields('loc')[0].children.length)issues.push('Invalid loc structure');
- try{const u=new URL(loc);if(!/^https?:\/\/[^/]/i.test(loc)||/[\s\\]|%(?![a-f\d]{2})/i.test(loc)||u.username||u.password)throw Error();hosts.add(u.host);if(u.protocol==='http:')issues.push('HTTP');if(loc.includes('#'))issues.push('Fragment');if(u.search)issues.push('Query string');if(loc.length>=2048)issues.push('URL too long');if(!unique.has(loc))unique.set(loc,date)}catch{issues.push('Invalid URL')}
- }
- if(fields('lastmod').length){const d=new Date(date);if(fields('lastmod').length>1||!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d))?$/.test(date)||isNaN(+d)||new Date(date.slice(0,10)).toISOString().slice(0,10)!==date.slice(0,10))issues.push('Invalid lastmod');else if(+d>Date.now())issues.push('Future lastmod')}
- const priority=read('priority');if(fields('priority').length&&!/^(0(?:\.\d+)?|1(?:\.0+)?)$/.test(priority))issues.push('Invalid priority');if(fields('changefreq').length&&!/^(always|hourly|daily|weekly|monthly|yearly|never)$/.test(read('changefreq')))issues.push('Invalid changefreq');return [loc,date,issues]});
- if(hosts.size>1)warnings.push('Multiple hosts. Check site ownership.');let duplicates=0;for(const [loc,,issues] of entries){if(counts.get(loc)>1){issues.push('Duplicate');duplicates++}}
- return {type,entries,unique,warnings,duplicates,counts};}
+  if(item.localName!==tag||item.namespaceURI!==root.namespaceURI)fail('Entry '+(i+1)+' must be a '+tag+' element in the root namespace.');
+  const fields=new Map(),issues=[];
+  for(const child of item.children){
+   if(child.namespaceURI!==root.namespaceURI)continue;
+   const key=child.localName;
+   if(!['loc','lastmod','priority','changefreq'].includes(key)){issues.push('Unexpected field');continue}
+   if(fields.has(key)||child.children.length)issues.push('Invalid '+key+' structure');
+   if(!fields.has(key))fields.set(key,child.textContent.trim());
+  }
+  const loc=fields.get('loc')||'',date=fields.get('lastmod')||'';
+  if(!loc)issues.push('Missing loc');else{
+   counts.set(loc,(counts.get(loc)||0)+1);
+   try{
+    const u=new URL(loc);
+    if(!/^https?:\/\/[^/?#]/i.test(loc)||/[\s\\<>"{}|^\u0000-\u001f\u007f\x60]|%(?![a-f\d]{2})/i.test(loc)||u.username||u.password||issues.includes('Invalid loc structure'))throw Error();
+    if(!firstHost)firstHost=u.host;
+    if(u.host!==firstHost)issues.push('Different host');
+    if(u.protocol==='http:')issues.push('HTTP');
+    if(loc.includes('#'))issues.push('Fragment');
+    if(u.search)issues.push('Query string');
+    if(loc.length>=2048)issues.push('URL too long');else if(!unique.has(loc))unique.set(loc,date);
+   }catch{issues.push('Invalid URL')}
+  }
+  if(fields.has('lastmod')){
+   const d=new Date(date),day=new Date(date.slice(0,10));
+   if(!/^\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?$/.test(date)||isNaN(+d)||isNaN(+day)||day.toISOString().slice(0,10)!==date.slice(0,10))issues.push('Invalid lastmod');
+   else if(+d>Date.now())issues.push('Future lastmod');
+  }
+  if(type==='sitemapindex'&&(fields.has('priority')||fields.has('changefreq')))issues.push('URL-only field');
+  if(fields.has('priority')&&!/^(?:0(?:\.\d*)?|1(?:\.0*)?|\.\d+)$/.test(fields.get('priority')))issues.push('Invalid priority');
+  if(fields.has('changefreq')&&!/^(always|hourly|daily|weekly|monthly|yearly|never)$/.test(fields.get('changefreq')))issues.push('Invalid changefreq');
+  return [loc,date,[...new Set(issues)]];
+ });
+ for(const [loc,,issues] of entries)if(counts.get(loc)>1){issues.push('Duplicate');duplicates++}
+ return {type,entries,unique,warnings,duplicates,counts};
+}
+function statsU(values){const stats=$('#stats');stats.replaceChildren();for(const [title,n] of Object.entries(values)){const box=document.createElement('div'),count=document.createElement('strong');count.textContent=n.toLocaleString();box.append(count,title);stats.append(box)}}
 function reset(){panel.hidden=true;msg.textContent='';rows=[];visible=[];$('tbody').replaceChildren()}
 function run(){reset();try{const data=areas.map((a,i)=>{try{return parse(a.value)}catch(e){fail((compare?(i?'After: ':'Before: '):'')+e.message)}}),[a,b]=data;let summary='';
  if(compare){if(a.type!==b.type)fail('Compare two files of the same sitemap type.');for(const x of data)if(x.unique.size!==x.counts.size||x.entries.some(r=>!r[0]||r[2].includes('Invalid loc structure')))fail('Fix invalid or missing locations in the audit first.');
- const totals={Added:0,Removed:0,Modified:0,Unchanged:0};for(const u of new Set([...a.unique.keys(),...b.unique.keys()])){const before=a.unique.get(u),after=b.unique.get(u),state=before===undefined?'Added':after===undefined?'Removed':before!==after?'Modified':'Unchanged';totals[state]++;rows.push([u,before||'',after||'',state])}summary=Object.entries(totals).map(([s,n])=>n+' '+s).join(' · ');if(data.some(x=>x.duplicates))summary+=' · Duplicates collapsed';}
- else{rows=a.entries.map(([u,d,f])=>[u,d,f.join(' · ')||'OK']);summary=rows.length+' entries · '+a.unique.size+' unique valid URLs · '+a.duplicates+' rows in duplicate groups · '+rows.filter(r=>r[2]!=='OK').length+' rows to review'}
+ const totals={Added:0,Removed:0,Modified:0,Unchanged:0};for(const u of new Set([...a.unique.keys(),...b.unique.keys()])){const before=a.unique.get(u),after=b.unique.get(u),state=before===undefined?'Added':after===undefined?'Removed':before!==after?'Modified':'Unchanged';totals[state]++;rows.push([u,before||'',after||'',state])}statsU(totals);if(data.some(x=>x.entries.some(r=>r[2].some(f=>f.includes('lastmod')))))summary='Check dates in the audit. Comparison uses the original text.';if(data.some(x=>x.duplicates))summary+=' Repeated locations use the first date.';}
+ else{rows=a.entries.map(([u,d,f])=>[u,d,f.join(' · ')||'OK']);statsU({'Entries':rows.length,'Unique URLs':a.unique.size,'Duplicate rows':a.duplicates,'Rows to review':rows.filter(r=>r[2]!=='OK').length})}
  msg.textContent=[summary,...new Set(data.flatMap(x=>x.warnings))].join('\n');filter.replaceChildren(...['All',...new Set(rows.flatMap(r=>r.at(-1).split(' · ')))].map(s=>new Option(s,s)));search.value='';panel.hidden=false;apply()}catch(e){msg.textContent=e.message}}
 function apply(){visible=rows.filter(r=>(filter.value==='All'||r.at(-1).split(' · ').includes(filter.value))&&r[0].toLowerCase().includes(search.value.toLowerCase()));page=0;render()}
-function render(){const tb=$('tbody');tb.replaceChildren();for(const row of visible.slice(page*50,page*50+50)){const tr=tb.insertRow();for(const v of row)tr.insertCell().textContent=v||'—'}$('#page').textContent=visible.length+' matches · Page '+(page+1)+' / '+Math.max(1,Math.ceil(visible.length/50));$('#prev').disabled=!page;$('#next').disabled=(page+1)*50>=visible.length;$('#csv').disabled=!visible.length}
+function render(){const tb=$('tbody');tb.replaceChildren();for(const row of visible.slice(page*50,page*50+50)){const tr=tb.insertRow();row.forEach((v,i)=>{const cell=tr.insertCell();cell.dataset.label=headers[i];cell.textContent=v||'—';if(i===row.length-1&&['OK','Unchanged','Added'].includes(v))cell.className='good'})}$('#csv').textContent='Export CSV ('+visible.length+')';$('#page').textContent=visible.length+' matches · Page '+(page+1)+' / '+Math.max(1,Math.ceil(visible.length/50));$('#prev').disabled=!page;$('#next').disabled=(page+1)*50>=visible.length;$('#csv').disabled=!visible.length}
 const head=$('thead').insertRow();headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;head.append(th)});$('#next').onclick=()=>{page++;render()};$('#prev').onclick=()=>{page--;render()};filter.onchange=search.oninput=apply;
 $('#csv').onclick=()=>{const quote=x=>'"'+(/^[\s\uFEFF]*[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"',blob=new Blob(['\uFEFF',[headers,...visible].map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=compare?'sitemap-diff.csv':'sitemap-audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)};
-files.forEach((input,i)=>{areas[i].oninput=()=>{input.value='';reset()};input.onchange=async()=>{reset();const f=input.files[0];if(!f)return;areas[i].value='';try{if(f.size>5000000)fail('File exceeds 5 MB.');const text=await f.text();if(input.files[0]===f)areas[i].value=text}catch(e){msg.textContent=e.message}}});
-$('#run').onclick=run;$('#clear').onclick=()=>{reset();[...areas,...files].forEach(x=>x.value='')};$('#demo').onclick=()=>{$('#clear').click();areas.forEach((x,i)=>{const paths=compare?(i?['shop','new','help']:['shop','old','help']):['shop','shop','news?ref=demo','help#faq'];x.value='<urlset xmlns="'+ns+'">\n'+paths.map(path=>'  <url><loc>https://example.org/'+path+'</loc><lastmod>2025-01-0'+(i&&path==='shop'?2:1)+'</lastmod></url>').join('\n')+'\n</urlset>'});run()}})(compare);</script></html>
+function attachFiles(){
+ const busy=new Set(),versions=files.map(()=>0),limit=5000000;
+ function cancel(i){versions[i]++;busy.delete(i);$('#run').disabled=busy.size>0;files[i].value='';files[i].closest('.box').querySelector('.hint').textContent='5 MB max · 50,000 entries'}
+ async function load(file,i){
+  if(!file)return;
+  reset();cancel(i);const v=versions[i],hint=files[i].closest('.box').querySelector('.hint');
+  busy.add(i);$('#run').disabled=true;areas[i].value='';hint.textContent='Reading '+file.name;
+  try{
+   if(file.size>limit)fail('File exceeds 5 MB.');
+   let stream=file.stream();
+   const sig=new Uint8Array(await file.slice(0,2).arrayBuffer());
+   if((sig[0]===31&&sig[1]===139)||/\.gz$/i.test(file.name)){
+    if(!window.DecompressionStream)fail('Unzip this file first.');
+    stream=stream.pipeThrough(new DecompressionStream('gzip'));
+   }
+   const reader=stream.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let text='',size=0;
+   while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;
+    if(size>limit||versions[i]!==v){await reader.cancel();fail('Uncompressed XML exceeds 5 MB.')}
+    text+=decoder.decode(value,{stream:true});
+   }
+   if(versions[i]===v){areas[i].value=text+decoder.decode();hint.textContent=file.name+' · '+size.toLocaleString()+' bytes'}
+  }catch(e){if(v===versions[i])hint.textContent=e instanceof TypeError?'Check gzip format and UTF-8 encoding.':e.message}
+  finally{if(v===versions[i]){busy.delete(i);$('#run').disabled=busy.size>0}}
+ }
+ files.forEach((input,i)=>{
+  const box=input.closest('.box');
+  areas[i].oninput=()=>{cancel(i);reset()};input.onchange=()=>load(input.files[0],i);
+  box.ondragover=e=>{e.preventDefault();box.classList.add('drag')};box.ondragleave=()=>box.classList.remove('drag');
+  box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');if(e.dataTransfer.files.length!==1){reset();msg.textContent='Drop one file per input.';return}load(e.dataTransfer.files[0],i)};
+ });
+ $('#clear').addEventListener('click',()=>files.forEach((_,i)=>cancel(i)));
+}
+attachFiles();
+$('#run').onclick=run;$('#clear').onclick=()=>{reset();[...areas,...files].forEach(x=>x.value='')};$('#demo').onclick=()=>{$('#clear').click();areas.forEach((x,i)=>{const paths=compare?(i?['shop','new','help']:['shop','old','help']):['shop','shop','news?ref=demo','help#faq'];x.value='<urlset xmlns="'+ns+'">\n'+paths.map(path=>'  <url><loc>https://example.org/'+path+'</loc><lastmod>2025-01-0'+(i&&path==='shop'?2:1)+'</lastmod></url>').join('\n')+'\n</urlset>'});run()}})(true);
+</script></body></html>
