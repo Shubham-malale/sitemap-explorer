@@ -6,6 +6,31 @@ from seo_audit import audit,read,safe
 
 
 class SitemapTests(unittest.TestCase):
+    def snapshot(self, paths):
+        return audit("<urlset>"+"".join(
+            "<url><loc>https://example.org/"+path+"</loc>"+metadata+"</url>"
+            for path,metadata in paths)+"</urlset>")
+
+    def test_comparison(self):
+        from seo_audit import diff
+        old=self.snapshot([("x",""),("y",""),("z","")])
+        new=self.snapshot([("y",""),("z","<lastmod>2025-02-01</lastmod>"),("a","")])
+        self.assertEqual(diff(old,new),dict(added=1,removed=1,unchanged=1,modified=1))
+        self.assertEqual(len(diff(old,new,True)["changes"]),3)
+
+    def test_duplicate_baseline(self):
+        from seo_audit import diff
+        report=self.snapshot([("x",""),("x","")])
+        self.assertRaises(ValueError,diff,report,report)
+
+    def test_metadata(self):
+        report=self.snapshot([("x","<priority>2</priority><changefreq>rare</changefreq>")])
+        self.assertEqual(report["issue_counts"],{"invalid-priority":1,"invalid-changefreq":1})
+
+    def test_valid_fractional_date(self):
+        report=self.snapshot([("x","<lastmod>2024-01-01T10:20:00.1Z</lastmod>")])
+        self.assertEqual(report["review"],0)
+
     def test_duplicates(self):
         row="<url><loc>https://example.org/a</loc></url>"
         self.assertEqual(audit("<urlset>"+row*2+"</urlset>")["duplicate_groups"],1)

@@ -44,6 +44,18 @@ def audit(xml):
         if node.tag!=tag:
             raise ValueError(f"Unexpected entry {i}")
         flags=[]
+        for name in ("priority", "changefreq"):
+            elements = node.findall(prefix + name)
+            if not elements:
+                continue
+            field = (elements[0].text or "").strip()
+            invalid = kind == "sitemapindex" or len(elements) != 1 or len(elements[0]) > 0
+            if name == "priority":
+                invalid |= not re.fullmatch(r"(?:0(?:\.[0-9]*)?|1(?:\.0*)?|\.[0-9]+)", field)
+            else:
+                invalid |= field not in {"always","hourly","daily","weekly","monthly","yearly","never"}
+            if invalid:
+                flags.append("invalid-" + name)
         loc=(node.findtext(prefix+"loc") or "").strip()
         if len(node.findall(prefix+"loc"))!=1 or not loc or len(node.find(prefix+"loc")):
             flags.append("invalid-loc")
@@ -68,9 +80,10 @@ def audit(xml):
         date=(node.findtext(prefix+"lastmod") or "").strip()
         if node.find(prefix+"lastmod") is not None:
             try:
-                if len(node.findall(prefix+"lastmod"))!=1 or not re.fullmatch(r"\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?",date):
+                if len(node.findall(prefix+"lastmod"))!=1 or not re.fullmatch(r"\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?",date):
                     raise ValueError
-                dt=datetime.fromisoformat(date.replace("Z","+00:00"))
+                normalized = re.sub(r"\.([0-9]+)",lambda m:"."+m[1][:6].ljust(6,"0"),date)
+                dt=datetime.fromisoformat(normalized.replace("Z","+00:00"))
                 if (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc))>datetime.now(timezone.utc):
                     flags.append("future-date")
             except ValueError:
@@ -81,8 +94,38 @@ def audit(xml):
         if counts[row["url"]]>1:
             row["issues"].append("duplicate")
     return {"type":kind,"namespace_ok":prefix==NS,"entries":len(rows),
+            "issue_counts":dict(Counter(flag for row in rows for flag in row["issues"])),
             "duplicate_groups":sum(n>1 for n in counts.values()),
             "review":sum(bool(row["issues"]) for row in rows),"rows":rows}
+
+
+def diff(previous, current, details=False):
+    """Compare exact locations only after ruling out ambiguous mappings."""
+    if previous["type"] != current["type"]:
+        raise ValueError("Use two sitemaps of the same type")
+    def index(report):
+        if any({"invalid-loc","invalid-url","duplicate","too-long"}.intersection(row["issues"])
+               for row in report["rows"]):
+            raise ValueError("Resolve duplicate or invalid locations before comparison")
+        return {row["url"]:row["lastmod"] for row in report["rows"]}
+    old, new = index(previous), index(current)
+    results = {"added":0, "removed":0, "modified":0, "unchanged":0}
+    changes = []
+    for loc in sorted(old.keys() | new.keys()):
+        if loc not in old:
+            status = "added"
+        elif loc not in new:
+            status = "removed"
+        elif old[loc] != new[loc]:
+            status = "modified"
+        else:
+            status = "unchanged"
+        results[status] += 1
+        if details and status != "unchanged":
+            changes.append({"url":loc,"change":status,"before":old.get(loc),"after":new.get(loc)})
+    if details:
+        results["changes"] = changes
+    return results
 
 
 def safe(value):
@@ -95,9 +138,15 @@ if __name__=="__main__":
     cli.add_argument("--json",action="store_true")
     cli.add_argument("--csv")
     cli.add_argument("--strict",action="store_true")
+    cli.add_argument("--baseline",help="Previous sitemap XML or gzip snapshot")
+    cli.add_argument("--max-removed",type=int,help="Fail when removals exceed this count")
     a=cli.parse_args()
+    if a.max_removed is not None and (not a.baseline or a.max_removed < 0):
+        cli.error("--max-removed requires --baseline and a nonnegative integer")
     try:
         report=audit(read(a.source))
+        if a.baseline:
+            report["comparison"]=diff(audit(read(a.baseline)),report,a.json)
         print(json.dumps(report if a.json else {k:v for k,v in report.items() if k!="rows"},indent=2))
         if a.csv:
             with open(a.csv,"x",encoding="utf-8-sig",newline="") as target:
@@ -105,6 +154,8 @@ if __name__=="__main__":
                 writer.writerow(["entry","url","lastmod","issues"])
                 for row in report["rows"]:
                     writer.writerow([row["entry"],safe(row["url"]),safe(row["lastmod"]),",".join(row["issues"])])
+        if a.max_removed is not None and report["comparison"]["removed"] > a.max_removed:
+            sys.exit(1)
         if a.strict and (report["review"] or not report["namespace_ok"]):
             sys.exit(1)
     except (ValueError,OSError,EOFError,ET.ParseError,zlib.error) as error:
