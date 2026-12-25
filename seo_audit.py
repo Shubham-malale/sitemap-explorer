@@ -137,7 +137,7 @@ def safe(value):
     return "'"+value if value.startswith(("\t","\r")) or value.lstrip().startswith(("=","+","-","@")) else value
 
 
-if __name__=="__main__":
+def main(argv=None):
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source")
     cli.add_argument("--json",action="store_true")
@@ -145,7 +145,7 @@ if __name__=="__main__":
     cli.add_argument("--strict",action="store_true")
     cli.add_argument("--baseline",help="Previous sitemap XML or gzip snapshot")
     cli.add_argument("--max-removed",type=int,help="Fail when removals exceed this count")
-    a=cli.parse_args()
+    a=cli.parse_args(argv)
     if a.max_removed is not None and (not a.baseline or a.max_removed < 0):
         cli.error("--max-removed requires --baseline and a nonnegative integer")
     try:
@@ -160,8 +160,13 @@ if __name__=="__main__":
                 for row in report["rows"]:
                     writer.writerow([row["entry"],safe(row["url"]),safe(row["lastmod"]),",".join(row["issues"])])
         if a.max_removed is not None and report["comparison"]["removed"] > a.max_removed:
-            sys.exit(1)
+            return 1
         if a.strict and (report["review"] or not report["namespace_ok"]):
-            sys.exit(1)
+            return 1
+        return 0
     except (ValueError,OSError,EOFError,ET.ParseError,zlib.error) as error:
         cli.error(str(error))
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

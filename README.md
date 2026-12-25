@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Shubham-malale/sitemap-explorer/blob/main/LICENSE)
 
-[Contributing](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/sitemap-explorer/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CODE_OF_CONDUCT.md)
+[Contributing](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/sitemap-explorer/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CODE_OF_CONDUCT.md) | [AGENTS.md](https://github.com/Shubham-malale/sitemap-explorer/blob/main/AGENTS.md)
 
 [Run an SEO audit](https://shubham-malale.github.io/sitemap-explorer/) · [Compare two snapshots](https://shubham-malale.github.io/sitemap-explorer/diff.html) · [Sample XML](sample-sitemap.xml)
 
@@ -47,6 +47,23 @@ To test CSV downloads, filter the audit example to Duplicate and select Export C
 ## Limits
 
 5 MB before and after decompression, up to 50,000 entries per file. For browsers without gzip support, unzip locally before opening. DTDs and entity declarations are rejected. These are structural checks, not comprehensive XML schema validation. The tools do not crawl URLs, fetch child sitemaps or determine index status.
+
+## Install CLI & GitHub Action
+
+~~~sh
+python -m pip install git+https://github.com/Shubham-malale/sitemap-explorer.git
+seo-audit --help
+~~~
+
+~~~yaml
+- uses: Shubham-malale/sitemap-explorer@main
+  with:
+    source: sitemap.xml
+    baseline: baseline-sitemap.xml
+    max-removed: '0'
+~~~
+
+(Pin to a release tag or commit SHA in production workflows.)
 
 ## Contributing
 
