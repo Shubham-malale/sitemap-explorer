@@ -1,85 +1,114 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sitemap Explorer</title>
-<style>
-:root { color-scheme: light; font-family: system-ui, sans-serif; color: #182338; background: #f2f5fb; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 1080px; margin: 0 auto; padding: 36px 20px 60px; }
-h1 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
-h2 { font-size: 1.2rem; margin-top: 0; }
-p { line-height: 1.55; }
-.eyebrow { color: #5446c7; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .75rem; }
-.intro { color: #526078; max-width: 680px; }
-.panel { background: white; border: 1px solid #dce3ef; border-radius: 16px; padding: 24px; margin-top: 22px; box-shadow: 0 8px 30px #263b6410; }
-label { display: block; font-weight: 650; margin: 16px 0 8px; }
-input, textarea, button { font: inherit; }
-input[type=file] { max-width: 100%; }
-textarea { width: 100%; min-height: 170px; border: 1px solid #b8c5d8; border-radius: 10px; padding: 12px; resize: vertical; font-family: ui-monospace, monospace; }
-button { border: 0; border-radius: 9px; background: #5144bb; color: white; padding: 11px 18px; font-weight: 700; cursor: pointer; }
-button:hover { background: #3f329c; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #a39af9; outline-offset: 2px; }
-.hint { color: #526078; font-size: .9rem; }
-#message { min-height: 1.5em; font-weight: 600; }
-.error { color: #a52035; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
-.stat { background: #f2f4fc; border-radius: 10px; padding: 14px; }
-.stat strong { display: block; font-size: 1.6rem; }
-.table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
-th, td { border-bottom: 1px solid #e2e8f1; padding: 12px 8px; vertical-align: top; overflow-wrap: anywhere; }
-th { color: #526078; }
-[hidden] { display: none !important; }
-</style>
-</head>
-<body>
-<main>
-<span class="eyebrow">A local XML tool</span>
-<h1>Sitemap Explorer</h1>
-<p class="intro">Inspect a sitemap without uploading it. Find duplicate or invalid locations and review last-modified dates.</p>
-<section class="panel" aria-labelledby="input-title">
-<h2 id="input-title">Choose an XML sitemap</h2>
-<p class="hint">Select a file or paste XML below. The file stays in your browser. Sitemap indexes are listed, not followed.</p>
-<label for="file">XML file</label>
-<input id="file" type="file" accept=".xml,text/xml,application/xml">
-<label for="xml">Or paste XML</label>
-<textarea id="xml" spellcheck="false" placeholder="&lt;urlset xmlns=&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;&gt;..."></textarea>
-<p><button id="inspect" type="button">Inspect sitemap</button></p>
-<p id="message" role="status" aria-live="polite"></p>
-</section>
-<section id="results" class="panel" hidden aria-labelledby="results-title">
-    <h2 id="results-title">Results</h2>
-    <p id="kind" class="hint"></p>
-    <div class="stats">
-        <div class="stat"><strong id="total">0</strong>Entries</div>
-        <div class="stat"><strong id="duplicates">0</strong>Duplicate entries</div>
-        <div class="stat"><strong id="invalid">0</strong>Invalid locations</div>
-        <div class="stat"><strong id="dated">0</strong>With lastmod</div>
-    </div>
-    <label for="filter">Filter locations</label>
-    <input id="filter" type="search" placeholder="Search URLs">
-    <p id="shown" class="hint"></p>
-    <div class="table-wrap"><table><thead><tr><th scope="col">Location</th><th scope="col">Last modified</th><th scope="col">Notes</th></tr></thead><tbody id="rows"></tbody></table></div>
-    </section>
-    <p class="hint">This is a basic XML review, not a full sitemap validator or SEO audit. It does not check whether URLs are reachable.</p>
-</main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitemap Explorer – XML validator and SEO audit</title>
+<meta name="description" content="Review XML sitemaps for duplicate URLs, missing locations and invalid dates. Filter results and export CSV locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://shubham-malale.github.io/sitemap-explorer/"><style>
+:root{--ink:#102f34;--teal:#09675c;--edge:#d5e1df;--muted:#4b6668}*{box-sizing:border-box}body{margin:0;background:#f5f8f7;color:var(--ink);font:16px/1.5 system-ui,sans-serif}nav,main,footer{width:min(1100px,92%);margin:auto}nav,footer,.bar,.brand,.tabs,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav,footer,.top{justify-content:space-between}nav{padding:18px 0;border-bottom:1px solid var(--edge)}.brand{font-size:20px;letter-spacing:-.7px}.brand svg{background:var(--ink);padding:7px;border-radius:10px}.tabs{gap:3px;padding:4px;background:#e5efed;border-radius:12px}a{color:var(--teal);font-weight:650;text-underline-offset:3px}.tabs a{text-decoration:none;padding:7px 16px;font-size:14px;border-radius:9px}.tabs a[aria-current]{background:white;color:var(--ink);box-shadow:0 1px 4px #153b3d17}.intro{margin:38px 0 24px}h1{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.045em;margin:11px 0}p{margin:8px 0;color:var(--muted);max-width:76ch}.tag{font-size:12px;font-weight:bold;letter-spacing:1.5px;color:#126c5d}.grid,#stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.sheet,.panel{background:white;border:1px solid var(--edge);border-radius:19px;padding:clamp(14px,2.5vw,26px);box-shadow:0 5px 20px #203e4206}.box{min-width:0}.box.drag{outline:3px dashed var(--teal)}.top{margin-bottom:10px}.top label{font-weight:700}.file{font-size:14px;color:var(--teal);cursor:pointer}.file:hover{text-decoration:underline}.hint,footer,details,#page{font-size:14px;color:var(--muted)}.hint{overflow-wrap:anywhere;margin:6px 0}.hiddenfile{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.hiddenfile:focus-visible+label,:focus-visible{outline:3px solid #2d8bcd;outline-offset:3px}textarea{width:100%;display:block;min-height:144px;resize:vertical;border:1px dashed #94b4b1;background:#f7faf9;padding:16px;font:14px/1.6 ui-monospace,monospace;border-radius:12px;color:var(--ink)}button,select,input{font:inherit;font-size:15px;max-width:100%;min-height:43px;background:white;color:var(--ink);border:1px solid #becfcd;border-radius:10px;padding:9px 15px}button{cursor:pointer;font-weight:650}button:hover{background:#ecf7ee}button:disabled{opacity:.48;cursor:default}#run,#csv{color:white;background:var(--teal);border-color:var(--teal)}#run:hover,#csv:hover{background:#104e49}#clear{border-color:transparent;color:var(--muted)}.bar{margin-top:14px}.privacy{margin-left:auto;color:var(--teal);font-size:13px;font-weight:600}#msg{white-space:pre-wrap;color:#924420;font-weight:600;margin:16px 0}#stats{grid-template-columns:repeat(4,1fr);margin-bottom:16px}#stats div{border:1px solid var(--edge);border-radius:14px;background:white;padding:15px;color:var(--muted);font-size:14px}#stats strong{display:block;font-size:29px;letter-spacing:-1px;color:var(--ink)}#stats div:nth-child(2){background:#e2f6e9}#stats div:nth-child(3){background:#fff1da}.panel .bar:first-child{margin:0 0 16px}input[type=search]{flex:1;min-width:130px}.scroll{overflow:auto;max-height:500px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{padding:12px 10px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere;min-width:108px}td:first-child{min-width:190px}th{position:sticky;top:0;background:#eaf1ef}td:last-child{font-weight:650;color:#84430e}td.good{color:#09675c}tr:hover{background:#f4faf7}details{margin:18px 0}summary{cursor:pointer;font-weight:650}footer{margin:24px auto;padding:18px 0;border-top:1px solid var(--edge)}[hidden]{display:none!important}@media(max-width:680px){#stats{grid-template-columns:1fr 1fr;gap:8px}.intro{margin:22px 0 16px}.privacy{margin:4px 0;width:100%}.tabs a{padding:7px 10px}.bar{gap:6px}button,select,input{padding:8px;font-size:14px}.panel .bar:first-child>*{width:100%;flex:auto}.scroll{max-height:none}thead{display:none}table,tbody,tr,td{display:block}tr{border-top:1px solid var(--edge);padding:9px 0}td{min-width:0!important;padding:3px 0;border:0}td:before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:500;margin-right:10px}#page{font-size:12px}textarea{font-size:16px}.brand{font-size:18px}}</style></head><body>
+<nav><strong class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#bdfabf" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>Sitemap Explorer</strong><div class="tabs"><a href="index.html" aria-current="page">Audit</a><a href="diff.html" >Compare</a></div></nav>
+<main><div class="intro"><span class="tag">XML SITEMAP AUDIT</span><h1>Check your sitemap before you submit it.</h1><p>Spot duplicate URLs, broken entries and date errors in a URL set or sitemap index.</p></div>
+<div class="sheet"><div class="grid"><div class="box"><div class="top"><label for="xml0">Sitemap XML</label><input class="hiddenfile" id="file0" type="file" accept=".xml,.gz,application/xml,text/xml,application/gzip"><label class="file" for="file0">↑ Choose file</label></div><textarea id="xml0" rows="5" placeholder="Paste XML or drop a .xml or .xml.gz file here" spellcheck="false" autocomplete="off"></textarea><div class="hint">5 MB max · 50,000 entries</div></div></div>
+<div class="bar"><button id="run">Run audit →</button><button id="demo">Try example</button><button id="clear">Clear</button><span class="privacy">✓ Processed on this device</span></div></div>
+<div role="status" id="msg"></div><section hidden><div id="stats" aria-live="polite"></div><div class="panel"><div class="bar"><select aria-label="Filter rows"></select><input type="search" placeholder="Search URLs" aria-label="Search URLs"><button id="csv">Export CSV</button></div><div class="scroll"><table><thead></thead><tbody></tbody></table></div><div class="bar"><button id="prev">Previous</button><span id="page" aria-live="polite"></span><button id="next">Next</button></div></div></section>
+<details><summary>How to read the results</summary><p>Duplicate counts include all rows sharing a location. HTTP, query strings and fragments are review prompts. Check mixed hosts against the first valid location. The audit checks common structural rules, not the full XML schema.</p><p>Use UTF-8 XML. The 5 MB limit applies before and after gzip extraction. CSV includes all filtered rows across pages. No URLs are fetched, so these checks cannot verify indexing, redirects or page status.</p></details></main>
+<footer><span>Local XML tools · MIT</span><a href="https://github.com/Shubham-malale/sitemap-explorer">Source &amp; guide ↗</a><a href="https://github.com/Shubham-malale/sitemap-explorer/issues">Report an issue ↗</a></footer>
 <script>
-    "use strict";
-    const $ = id => document.getElementById(id);
-    let entries = [];
-    const childText = (node, name) => { const child = Array.from(node.children).find(item => item.localName === name); return child ? child.textContent.trim() : ""; };
-    function validLocation(value) { try { const url = new URL(value); return url.protocol === "http:" || url.protocol === "https:"; } catch { return false; } }
-    function showError(message) { $("results").hidden = true; $("message").className = "error"; $("message").textContent = message; }
-    function render() { const query = $("filter").value.trim().toLowerCase(); const visible = entries.filter(item => item.loc.toLowerCase().includes(query)); const fragment = document.createDocumentFragment(); for (const item of visible) { const row = document.createElement("tr"); for (const value of [item.loc || "(missing)", item.lastmod || "—", item.notes.join(", ") || "—"]) { const cell = document.createElement("td"); cell.textContent = value; row.appendChild(cell); } fragment.appendChild(row); } $("rows").replaceChildren(fragment); $("shown").textContent = `Showing ${visible.length} of ${entries.length} entries.`; }
-    function makeEntries(nodes) { const seen = new Set(); let duplicateCount = 0, invalidCount = 0, datedCount = 0; entries = nodes.map(node => { const loc = childText(node, "loc"), lastmod = childText(node, "lastmod"), notes = []; if (!validLocation(loc)) { notes.push("Invalid location"); invalidCount++; } if (loc && seen.has(loc)) { notes.push("Duplicate"); duplicateCount++; } if (loc) seen.add(loc); if (lastmod) { datedCount++; if (Number.isNaN(Date.parse(lastmod))) notes.push("Unrecognized date"); } return {loc, lastmod, notes}; }); $("total").textContent = entries.length; $("duplicates").textContent = duplicateCount; $("invalid").textContent = invalidCount; $("dated").textContent = datedCount; }
-    function inspectSitemap(xml) { if (!xml.trim()) return showError("Choose a file or paste XML first."); if (xml.length > 5000000) return showError("This tool accepts up to 5 million characters at a time."); const doc = new DOMParser().parseFromString(xml, "application/xml"); if (doc.querySelector("parsererror")) return showError("Could not parse XML. Check that the document is well-formed."); const root = doc.documentElement; if (!root || !["urlset", "sitemapindex"].includes(root.localName)) return showError("Expected a urlset or sitemapindex root element."); const type = root.localName === "urlset" ? "url" : "sitemap"; const nodes = Array.from(root.children).filter(node => node.localName === type); if (nodes.length > 5000) return showError("This tool displays up to 5,000 entries per file."); makeEntries(nodes); $("kind").textContent = type === "url" ? "URL sitemap" : "Sitemap index - nested sitemaps are not fetched."; $("filter").value = ""; $("message").className = ""; $("message").textContent = "Inspection complete."; $("results").hidden = false; render(); }
-    $("inspect").addEventListener("click", async () => { const file = $("file").files[0]; try { if (file && file.size > 5000000) return showError("File is larger than 5 MB."); inspectSitemap(file ? await file.text() : $("xml").value); } catch { showError("Could not read the file."); } });
-    $("filter").addEventListener("input", render);
-    $("xml").addEventListener("input", () => { $("file").value = ""; });
-    $("file").addEventListener("change", () => { if ($("file").files.length) $("xml").value = ""; });
-    </script>
-    </body>
-    </html>
+(function sitemapTools(compare){
+const $=s=>document.querySelector(s),areas=[...document.querySelectorAll('textarea')],files=[...document.querySelectorAll('[type=file]')],msg=$('#msg'),panel=$('section'),filter=$('select'),search=$('[type=search]'),ns='http://www.sitemaps.org/schemas/sitemap/0.9';
+let rows=[],visible=[],page=0,headers=compare?['URL','Before lastmod','After lastmod','Change']:['URL','Last modified','Findings'];
+function fail(s){throw Error(s)}
+function parse(xml){
+ if(!xml.trim())fail('Choose a file or paste XML first.');
+ if(new Blob([xml]).size>5000000)fail('The XML exceeds 5 MB.');
+ if(/<!DOCTYPE|<!ENTITY/i.test(xml))fail('Remove DOCTYPE or entity declarations.');
+ const doc=new DOMParser().parseFromString(xml,'application/xml');
+ if(doc.querySelector('parsererror'))fail('Malformed XML. Check closing tags and escape & as &amp;.');
+ const root=doc.documentElement,type=root.localName;
+ if(!['urlset','sitemapindex'].includes(type))fail('Expected a urlset or sitemapindex root.');
+ const tag=type==='urlset'?'url':'sitemap',items=Array.from(root.children);
+ if(!items.length||items.length>50000)fail('Expected 1–50,000 entries.');
+ const warnings=[],counts=new Map(),unique=new Map();let firstHost='',duplicates=0;
+ if(root.namespaceURI!==ns)warnings.push('Check the namespace. Expected '+ns);
+ const entries=items.map((item,i)=>{
+  if(item.localName!==tag||item.namespaceURI!==root.namespaceURI)fail('Entry '+(i+1)+' must be a '+tag+' element in the root namespace.');
+  const fields=new Map(),issues=[];
+  for(const child of item.children){
+   if(child.namespaceURI!==root.namespaceURI)continue;
+   const key=child.localName;
+   if(!['loc','lastmod','priority','changefreq'].includes(key)){issues.push('Unexpected field');continue}
+   if(fields.has(key)||child.children.length)issues.push('Invalid '+key+' structure');
+   if(!fields.has(key))fields.set(key,child.textContent.trim());
+  }
+  const loc=fields.get('loc')||'',date=fields.get('lastmod')||'';
+  if(!loc)issues.push('Missing loc');else{
+   counts.set(loc,(counts.get(loc)||0)+1);
+   try{
+    const u=new URL(loc);
+    if(!/^https?:\/\/[^/?#]/i.test(loc)||/[\s\\<>"{}|^\u0000-\u001f\u007f\x60]|%(?![a-f\d]{2})/i.test(loc)||u.username||u.password||issues.includes('Invalid loc structure'))throw Error();
+    if(!firstHost)firstHost=u.host;
+    if(u.host!==firstHost)issues.push('Different host');
+    if(u.protocol==='http:')issues.push('HTTP');
+    if(loc.includes('#'))issues.push('Fragment');
+    if(u.search)issues.push('Query string');
+    if(loc.length>=2048)issues.push('URL too long');else if(!unique.has(loc))unique.set(loc,date);
+   }catch{issues.push('Invalid URL')}
+  }
+  if(fields.has('lastmod')){
+   const d=new Date(date),day=new Date(date.slice(0,10));
+   if(!/^\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?$/.test(date)||isNaN(+d)||isNaN(+day)||day.toISOString().slice(0,10)!==date.slice(0,10))issues.push('Invalid lastmod');
+   else if(+d>Date.now())issues.push('Future lastmod');
+  }
+  if(type==='sitemapindex'&&(fields.has('priority')||fields.has('changefreq')))issues.push('URL-only field');
+  if(fields.has('priority')&&!/^(?:0(?:\.\d*)?|1(?:\.0*)?|\.\d+)$/.test(fields.get('priority')))issues.push('Invalid priority');
+  if(fields.has('changefreq')&&!/^(always|hourly|daily|weekly|monthly|yearly|never)$/.test(fields.get('changefreq')))issues.push('Invalid changefreq');
+  return [loc,date,[...new Set(issues)]];
+ });
+ for(const [loc,,issues] of entries)if(counts.get(loc)>1){issues.push('Duplicate');duplicates++}
+ return {type,entries,unique,warnings,duplicates,counts};
+}
+function statsU(values){const stats=$('#stats');stats.replaceChildren();for(const [title,n] of Object.entries(values)){const box=document.createElement('div'),count=document.createElement('strong');count.textContent=n.toLocaleString();box.append(count,title);stats.append(box)}}
+function reset(){panel.hidden=true;msg.textContent='';rows=[];visible=[];$('tbody').replaceChildren()}
+function run(){reset();try{const data=areas.map((a,i)=>{try{return parse(a.value)}catch(e){fail((compare?(i?'After: ':'Before: '):'')+e.message)}}),[a,b]=data;let summary='';
+ if(compare){if(a.type!==b.type)fail('Compare two files of the same sitemap type.');for(const x of data)if(x.unique.size!==x.counts.size||x.entries.some(r=>!r[0]||r[2].includes('Invalid loc structure')))fail('Fix invalid or missing locations in the audit first.');
+ const totals={Added:0,Removed:0,Modified:0,Unchanged:0};for(const u of new Set([...a.unique.keys(),...b.unique.keys()])){const before=a.unique.get(u),after=b.unique.get(u),state=before===undefined?'Added':after===undefined?'Removed':before!==after?'Modified':'Unchanged';totals[state]++;rows.push([u,before||'',after||'',state])}statsU(totals);if(data.some(x=>x.entries.some(r=>r[2].some(f=>f.includes('lastmod')))))summary='Check dates in the audit. Comparison uses the original text.';if(data.some(x=>x.duplicates))summary+=' Repeated locations use the first date.';}
+ else{rows=a.entries.map(([u,d,f])=>[u,d,f.join(' · ')||'OK']);statsU({'Entries':rows.length,'Unique URLs':a.unique.size,'Duplicate rows':a.duplicates,'Rows to review':rows.filter(r=>r[2]!=='OK').length})}
+ msg.textContent=[summary,...new Set(data.flatMap(x=>x.warnings))].join('\n');filter.replaceChildren(...['All',...new Set(rows.flatMap(r=>r.at(-1).split(' · ')))].map(s=>new Option(s,s)));search.value='';panel.hidden=false;apply()}catch(e){msg.textContent=e.message}}
+function apply(){visible=rows.filter(r=>(filter.value==='All'||r.at(-1).split(' · ').includes(filter.value))&&r[0].toLowerCase().includes(search.value.toLowerCase()));page=0;render()}
+function render(){const tb=$('tbody');tb.replaceChildren();for(const row of visible.slice(page*50,page*50+50)){const tr=tb.insertRow();row.forEach((v,i)=>{const cell=tr.insertCell();cell.dataset.label=headers[i];cell.textContent=v||'—';if(i===row.length-1&&['OK','Unchanged','Added'].includes(v))cell.className='good'})}$('#csv').textContent='Export CSV ('+visible.length+')';$('#page').textContent=visible.length+' matches · Page '+(page+1)+' / '+Math.max(1,Math.ceil(visible.length/50));$('#prev').disabled=!page;$('#next').disabled=(page+1)*50>=visible.length;$('#csv').disabled=!visible.length}
+const head=$('thead').insertRow();headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;head.append(th)});$('#next').onclick=()=>{page++;render()};$('#prev').onclick=()=>{page--;render()};filter.onchange=search.oninput=apply;
+$('#csv').onclick=()=>{const quote=x=>'"'+(/^[\s\uFEFF]*[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"',blob=new Blob(['\uFEFF',[headers,...visible].map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=compare?'sitemap-diff.csv':'sitemap-audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)};
+function attachFiles(){
+ const busy=new Set(),versions=files.map(()=>0),limit=5000000;
+ function cancel(i){versions[i]++;busy.delete(i);$('#run').disabled=busy.size>0;files[i].value='';files[i].closest('.box').querySelector('.hint').textContent='5 MB max · 50,000 entries'}
+ async function load(file,i){
+  if(!file)return;
+  reset();cancel(i);const v=versions[i],hint=files[i].closest('.box').querySelector('.hint');
+  busy.add(i);$('#run').disabled=true;areas[i].value='';hint.textContent='Reading '+file.name;
+  try{
+   if(file.size>limit)fail('File exceeds 5 MB.');
+   let stream=file.stream();
+   const sig=new Uint8Array(await file.slice(0,2).arrayBuffer());
+   if((sig[0]===31&&sig[1]===139)||/\.gz$/i.test(file.name)){
+    if(!window.DecompressionStream)fail('Unzip this file first.');
+    stream=stream.pipeThrough(new DecompressionStream('gzip'));
+   }
+   const reader=stream.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let text='',size=0;
+   while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;
+    if(size>limit||versions[i]!==v){await reader.cancel();fail('Uncompressed XML exceeds 5 MB.')}
+    text+=decoder.decode(value,{stream:true});
+   }
+   if(versions[i]===v){areas[i].value=text+decoder.decode();hint.textContent=file.name+' · '+size.toLocaleString()+' bytes'}
+  }catch(e){if(v===versions[i])hint.textContent=e instanceof TypeError?'Check gzip format and UTF-8 encoding.':e.message}
+  finally{if(v===versions[i]){busy.delete(i);$('#run').disabled=busy.size>0}}
+ }
+ files.forEach((input,i)=>{
+  const box=input.closest('.box');
+  areas[i].oninput=()=>{cancel(i);reset()};input.onchange=()=>load(input.files[0],i);
+  box.ondragover=e=>{e.preventDefault();box.classList.add('drag')};box.ondragleave=()=>box.classList.remove('drag');
+  box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');if(e.dataTransfer.files.length!==1){reset();msg.textContent='Drop one file per input.';return}load(e.dataTransfer.files[0],i)};
+ });
+ $('#clear').addEventListener('click',()=>files.forEach((_,i)=>cancel(i)));
+}
+attachFiles();
+$('#run').onclick=run;$('#clear').onclick=()=>{reset();[...areas,...files].forEach(x=>x.value='')};$('#demo').onclick=()=>{$('#clear').click();areas.forEach((x,i)=>{const paths=compare?(i?['shop','new','help']:['shop','old','help']):['shop','shop','news?ref=demo','help#faq'];x.value='<urlset xmlns="'+ns+'">\n'+paths.map(path=>'  <url><loc>https://example.org/'+path+'</loc><lastmod>2025-01-0'+(i&&path==='shop'?2:1)+'</lastmod></url>').join('\n')+'\n</urlset>'});run()}})(false);
+</script></body></html>
