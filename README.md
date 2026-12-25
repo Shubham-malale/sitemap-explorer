@@ -2,11 +2,11 @@
 
 [Run an SEO audit](https://shubham-malale.github.io/sitemap-explorer/) · [Compare two snapshots](https://shubham-malale.github.io/sitemap-explorer/diff.html) · [Sample XML](sample-sitemap.xml)
 
-Two standalone browser tools for checking a sitemap before publishing or after migrating a site. No install, account or server-side XML processing. Open index.html or diff.html locally to work offline.
+Two standalone browser tools for checking a sitemap before publishing or after migrating a site. No install, account or server-side XML processing. Save index.html and diff.html in the same directory and open either locally to work offline. The legacy sitemap-explorer.html file also contains the full audit tool.
 
 ## Audit one XML file
 
-Choose a UTF-8 .xml file or paste a urlset or sitemapindex and select **Run audit**. Review duplicate groups, missing or invalid locations, lastmod dates, priority, changefreq and namespace warnings. HTTP, mixed hosts, fragments and query strings deserve review and may be intentional.
+Choose or drop a UTF-8 .xml or .xml.gz file, or paste a urlset or sitemapindex and select **Run audit**. Review duplicate groups, missing or invalid locations, lastmod dates, priority, changefreq and namespace warnings. HTTP, mixed hosts, fragments and query strings deserve review and may be intentional.
 
 ## Compare a migration
 
@@ -15,6 +15,10 @@ Open **Sitemap Diff**, put the previous export on the left and the new export on
 CSV export includes every matching row across all pages. Spreadsheet formula prefixes are escaped. URLs can contain private parameters, so check the CSV before sharing it.
 
 ## Quick verification
+
+[Run browser checks](https://shubham-malale.github.io/sitemap-explorer/checks.html) in a modern browser. The checks use synthetic fixtures and cover invalid URLs, duplicates, date errors, mobile layout, comparisons and gzip where supported. To run them locally, serve this directory on localhost and open checks.html through that server. Browsers may isolate iframes opened directly from disk.
+
+To test CSV downloads, filter the audit example to Duplicate and select Export CSV (2). Open the file and check for a header and two matching rows.
 
 | Input | Expected result |
 | --- | --- |
@@ -25,6 +29,6 @@ CSV export includes every matching row across all pages. Spreadsheet formula pre
 
 ## Limits
 
-5 MB and 50,000 entries per uncompressed file. DTDs and entity declarations are rejected. These are structural checks, not comprehensive XML schema validation. The tools do not crawl URLs, fetch child sitemaps or determine index status.
+5 MB before and after decompression, up to 50,000 entries per file. For browsers without gzip support, unzip locally before opening. DTDs and entity declarations are rejected. These are structural checks, not comprehensive XML schema validation. The tools do not crawl URLs, fetch child sitemaps or determine index status.
 
 MIT licensed. For bug reports, share a minimal example using example.org instead of private URLs.
