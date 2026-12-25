@@ -4,6 +4,16 @@
 
 Two standalone browser tools for checking a sitemap before publishing or after migrating a site. No install, account or server-side XML processing. Save index.html and diff.html in the same directory and open either locally to work offline. The legacy sitemap-explorer.html file also contains the full audit tool.
 
+## Audit from the command line
+
+[SEO Audit CLI](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CLI.md) checks local XML and gzip files with Python 3.10+ and no external packages. From the repository root, try the sample first.
+
+~~~sh
+python seo_audit.py sample-sitemap.xml
+~~~
+
+Use --strict for a failing exit code on warnings or --csv review.csv for a new report. Full exports include URLs, so keep reports private.
+
 ## Audit one XML file
 
 Choose or drop a UTF-8 .xml or .xml.gz file, or paste a urlset or sitemapindex and select **Run audit**. Review duplicate groups, missing or invalid locations, lastmod dates, priority, changefreq and namespace warnings. HTTP, mixed hosts, fragments and query strings deserve review and may be intentional.
