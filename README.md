@@ -1,5 +1,12 @@
 # Sitemap Explorer & Sitemap Diff
 
+[![Project checks](https://github.com/Shubham-malale/sitemap-explorer/actions/workflows/checks.yml/badge.svg)](https://github.com/Shubham-malale/sitemap-explorer/actions/workflows/checks.yml)
+[![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-blue.svg)](https://shubham-malale.github.io/sitemap-explorer/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Shubham-malale/sitemap-explorer/blob/main/LICENSE)
+
+[Contributing](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/sitemap-explorer/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CODE_OF_CONDUCT.md)
+
 [Run an SEO audit](https://shubham-malale.github.io/sitemap-explorer/) · [Compare two snapshots](https://shubham-malale.github.io/sitemap-explorer/diff.html) · [Sample XML](sample-sitemap.xml)
 
 Two standalone browser tools for checking a sitemap before publishing or after migrating a site. No install, account or server-side XML processing. Save index.html and diff.html in the same directory and open either locally to work offline. The legacy sitemap-explorer.html file also contains the full audit tool.
@@ -41,4 +48,8 @@ To test CSV downloads, filter the audit example to Duplicate and select Export C
 
 5 MB before and after decompression, up to 50,000 entries per file. For browsers without gzip support, unzip locally before opening. DTDs and entity declarations are rejected. These are structural checks, not comprehensive XML schema validation. The tools do not crawl URLs, fetch child sitemaps or determine index status.
 
-MIT licensed. For bug reports, share a minimal example using example.org instead of private URLs.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+MIT licensed. For bug reports, share a minimal example using `example.org` instead of private URLs.
