@@ -51,7 +51,7 @@ def audit(xml):
             field = (elements[0].text or "").strip()
             invalid = kind == "sitemapindex" or len(elements) != 1 or len(elements[0]) > 0
             if name == "priority":
-                invalid |= not re.fullmatch(r"(?:0(?:\.[0-9]*)?|1(?:\.0*)?|\.[0-9]+)", field)
+                invalid |= not re.fullmatch(r"(?:0(?:\.[0-9]+)?|1(?:\.0+)?)", field)
             else:
                 invalid |= field not in {"always","hourly","daily","weekly","monthly","yearly","never"}
             if invalid:
@@ -64,8 +64,13 @@ def audit(xml):
                 u=urlsplit(loc)
                 if u.scheme not in ("https","http") or not u.hostname or u.username is not None or u.port==0 or re.search(r'[\s\\<>"{}|^' + chr(96) + r']|%(?![\da-fA-F]{2})',loc):
                     raise ValueError
-                first=first or u.netloc.lower()
-                if first!=u.netloc.lower():
+                default_port = 80 if u.scheme == "http" else 443
+                host = u.hostname.lower()
+                if ":" in host:
+                    host = f"[{host}]"
+                normalized_host = host if u.port in (None, default_port) else f"{host}:{u.port}"
+                first = first or normalized_host
+                if first != normalized_host:
                     flags.append("different-host")
                 if u.scheme=="http":
                     flags.append("http")
@@ -129,7 +134,7 @@ def diff(previous, current, details=False):
 
 
 def safe(value):
-    return "'"+value if value.lstrip().startswith(("=","+","-","@")) else value
+    return "'"+value if value.startswith(("\t","\r")) or value.lstrip().startswith(("=","+","-","@")) else value
 
 
 if __name__=="__main__":

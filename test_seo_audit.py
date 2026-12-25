@@ -26,6 +26,22 @@ class SitemapTests(unittest.TestCase):
     def test_metadata(self):
         report=self.snapshot([("x","<priority>2</priority><changefreq>rare</changefreq>")])
         self.assertEqual(report["issue_counts"],{"invalid-priority":1,"invalid-changefreq":1})
+        for bad in ("0.", "1.", ".5"):
+            bad_report=self.snapshot([("x",f"<priority>{bad}</priority>")])
+            self.assertEqual(bad_report["issue_counts"],{"invalid-priority":1}, bad)
+        for ok in ("0", "0.5", "1", "1.0"):
+            ok_report=self.snapshot([("x",f"<priority>{ok}</priority>")])
+            self.assertEqual(ok_report["review"],0, ok)
+
+    def test_default_port_same_host(self):
+        report=audit(
+            "<urlset>"
+            "<url><loc>https://example.org/a</loc></url>"
+            "<url><loc>https://example.org:443/b</loc></url>"
+            "<url><loc>https://example.org:8443/c</loc></url>"
+            "</urlset>"
+        )
+        self.assertEqual(report["issue_counts"], {"different-host": 1})
 
     def test_valid_fractional_date(self):
         report=self.snapshot([("x","<lastmod>2024-01-01T10:20:00.1Z</lastmod>")])
@@ -52,3 +68,5 @@ class SitemapTests(unittest.TestCase):
 
     def test_csv(self):
         self.assertTrue(safe("=123").startswith("'"))
+        self.assertTrue(safe("\t=123").startswith("'"))
+        self.assertTrue(safe("\r=123").startswith("'"))
