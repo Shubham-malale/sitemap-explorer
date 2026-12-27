@@ -11,6 +11,14 @@
 
 Two standalone browser tools for checking a sitemap before publishing or after migrating a site. No install, account or server-side XML processing. Save index.html and diff.html in the same directory and open either locally to work offline. The legacy sitemap-explorer.html file also contains the full audit tool.
 
+## Compare multiple sitemap pairs
+
+~~~sh
+python seo_audit.py --pair old-pages.xml new-pages.xml --pair old-blog.xml.gz new-blog.xml.gz --max-removed 5 --strict
+~~~
+
+Each pair is previous first, current second. The JSON summary includes one numbered row per pair and totals without URLs or local paths. A removal budget of 5 allows five removals across all pairs. Files are compared independently, so moving a URL between two shards counts as removal and addition. Strict mode checks both snapshots. Exit 1 flags review or budget failure. Exit 2 identifies an invalid pair. XML and gzip inputs retain the existing per-file limits. No linked sitemaps are fetched.
+
 ## Audit from the command line
 
 [SEO Audit CLI](https://github.com/Shubham-malale/sitemap-explorer/blob/main/CLI.md) checks local XML and gzip files with Python 3.10+ and no external packages. From the repository root, try the sample first.

@@ -137,15 +137,49 @@ def safe(value):
     return "'"+value if value.startswith(("\t","\r")) or value.lstrip().startswith(("=","+","-","@")) else value
 
 
+def batch(pairs, max_removed=None, strict=False):
+    """Check pairs in order. Keep only aggregate counts between comparisons."""
+    totals = dict(added=0, removed=0, modified=0, unchanged=0)
+    rows = []
+    for number, (before, after) in enumerate(pairs, 1):
+        try:
+            old, new = audit(read(before)), audit(read(after))
+            changes = diff(old, new)
+        except (ValueError, OSError, EOFError, ET.ParseError, zlib.error) as exc:
+            raise ValueError(f"Pair {number}: could not compare input snapshots ({type(exc).__name__})") from None
+        flagged = any(x["review"] or not x["namespace_ok"] for x in (old, new))
+        rows.append(dict(pair=number, review=bool(flagged), **changes))
+        for key, count in changes.items():
+            totals[key] += count
+    failed = (max_removed is not None and totals["removed"] > max_removed
+              or strict and any(row["review"] for row in rows))
+    return {"pairs": rows, "total": totals}, int(failed)
+
+
 def main(argv=None):
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("source")
+    cli.add_argument("source", nargs="?")
+    cli.add_argument("--pair", nargs=2, action="append", metavar=("BEFORE", "AFTER"),
+                     help="Repeat for bulk comparison, with a single removal budget")
     cli.add_argument("--json",action="store_true")
     cli.add_argument("--csv")
     cli.add_argument("--strict",action="store_true")
     cli.add_argument("--baseline",help="Previous sitemap XML or gzip snapshot")
     cli.add_argument("--max-removed",type=int,help="Fail when removals exceed this count")
     a=cli.parse_args(argv)
+    if a.pair:
+        if a.source or a.baseline or a.csv:
+            cli.error("Use --pair without source, --baseline or --csv")
+        if a.max_removed is not None and a.max_removed < 0:
+            cli.error("Removal budget must be nonnegative")
+        try:
+            result, status = batch(a.pair, a.max_removed, a.strict)
+        except ValueError as error:
+            cli.error(str(error))
+        print(json.dumps(result, indent=2))
+        return status
+    if not a.source:
+        cli.error("Supply a source or --pair BEFORE AFTER")
     if a.max_removed is not None and (not a.baseline or a.max_removed < 0):
         cli.error("--max-removed requires --baseline and a nonnegative integer")
     try:
