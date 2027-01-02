@@ -70,3 +70,39 @@ class SitemapTests(unittest.TestCase):
         self.assertTrue(safe("=123").startswith("'"))
         self.assertTrue(safe("\t=123").startswith("'"))
         self.assertTrue(safe("\r=123").startswith("'"))
+
+    def test_sitemapindex_baseline(self):
+        from seo_audit import diff
+
+        def index(name, date):
+            return audit(
+                '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<sitemap><loc>https://example.org/shop.xml</loc>'
+                f'<lastmod>{date}</lastmod></sitemap>'
+                f'<sitemap><loc>https://example.org/{name}.xml.gz</loc></sitemap>'
+                '</sitemapindex>'
+            )
+
+        old = index("archive", "2025-01-01")
+        new = index("blog", "2025-01-02")
+        self.assertEqual(old["type"], "sitemapindex")
+        self.assertTrue(old["namespace_ok"])
+        self.assertEqual(old["review"], 0)
+        self.assertEqual(new["review"], 0)
+        self.assertEqual(diff(old, old), dict(added=0, removed=0, modified=0, unchanged=2))
+        result = diff(old, new, details=True)
+        changes = {row["url"]: row["change"] for row in result.pop("changes")}
+        self.assertEqual(result, dict(added=1, removed=1, modified=1, unchanged=0))
+        self.assertEqual(changes, {
+            "https://example.org/archive.xml.gz": "removed",
+            "https://example.org/blog.xml.gz": "added",
+            "https://example.org/shop.xml": "modified",
+        })
+        pages = self.snapshot([("shop.xml", "")])
+        for pair in ((old, pages), (pages, old)):
+            with self.assertRaisesRegex(ValueError, "same type"):
+                diff(*pair)
+
+    def test_sitemapindex_rejects_url_children(self):
+        with self.assertRaisesRegex(ValueError, "Unexpected entry"):
+            audit("<sitemapindex><url><loc>https://example.org/a</loc></url></sitemapindex>")
