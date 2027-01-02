@@ -51,6 +51,17 @@ class SitemapTests(unittest.TestCase):
         row="<url><loc>https://example.org/a</loc></url>"
         self.assertEqual(audit("<urlset>"+row*2+"</urlset>")["duplicate_groups"],1)
 
+    def test_lastmod_must_be_plain_text(self):
+        for root, entry in (("urlset", "url"), ("sitemapindex", "sitemap")):
+            with self.subTest(root=root):
+                xml = (
+                    f'<{root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    f'<{entry}><loc>https://example.org/a.xml</loc>'
+                    '<lastmod>2025-01-01<extra/>ignored</lastmod>'
+                    f'</{entry}></{root}>'
+                )
+                self.assertEqual(audit(xml)["issue_counts"], {"invalid-date": 1})
+
     def test_invalid_date(self):
         r=audit("<urlset><url><loc>bad</loc><lastmod>2026-02-30</lastmod></url></urlset>")
         self.assertEqual(r["rows"][0]["issues"],["invalid-url","invalid-date"])
