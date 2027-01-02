@@ -83,9 +83,10 @@ def audit(xml):
             except ValueError:
                 flags.append("invalid-url")
         date=(node.findtext(prefix+"lastmod") or "").strip()
-        if node.find(prefix+"lastmod") is not None:
+        dates = node.findall(prefix + "lastmod")
+        if dates:
             try:
-                if len(node.findall(prefix+"lastmod"))!=1 or not re.fullmatch(r"\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?",date):
+                if len(dates) != 1 or len(dates[0]) or not re.fullmatch(r"\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)))?",date):
                     raise ValueError
                 normalized = re.sub(r"\.([0-9]+)",lambda m:"."+m[1][:6].ljust(6,"0"),date)
                 dt=datetime.fromisoformat(normalized.replace("Z","+00:00"))
